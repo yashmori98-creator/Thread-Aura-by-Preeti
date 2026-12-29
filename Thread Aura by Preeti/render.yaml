@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: plus-point-tailors-cloth
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .

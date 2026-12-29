@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="theme-color" content="#3F4A3C">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin Price Manager | Thread Aura by Preeti</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { theme: { extend: { colors: { ivory: '#F7F3EB', 'ivory-tint': '#EFEAE0', ink: '#292923', emer: '#3F4A3C', 'emer-dark': '#2E372C', gold: '#B68A4B', 'gold-text': '#8C652D', 'gold-light': '#D5B778' }, fontFamily: { serif: ['Playfair Display', 'serif'], sans: ['Plus Jakarta Sans', 'sans-serif'] } } } }</script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ======================================================================
+       60-30-10 Color System
+       60% Dominant  : Warm Ivory (#F7F3EB / #FAF7F0 / #EFEAE0 / #FFFFFF)
+       30% Secondary : Featured Styleing Emerald (#3F4A3C) & Deep Ink (#292923)
+       10% Accent    : Burnished Gold (#B68A4B / #8C652D / #D5B778)
+       ====================================================================== */
+    :root {
+      color-scheme: light;
+      --c-60: #F7F3EB;
+      --c-60-soft: #FAF7F0;
+      --c-60-tint: #EFEAE0;
+      --c-60-surface: #FFFFFF;
+      --c-30: #3F4A3C;
+      --c-30-dark: #2E372C;
+      --c-30-ink: #292923;
+      --c-30-border: rgba(63, 74, 60, .14);
+      --c-10: #B68A4B;
+      --c-10-text: #8C652D;
+      --c-10-light: #D5B778;
+      --c-10-soft: rgba(182, 138, 75, .18);
+    }
+
+    body {
+      background: linear-gradient(180deg, var(--c-60-soft) 0%, var(--c-60-tint) 100%);
+      color: var(--c-30-ink);
+      min-height: 100vh;
+    }
+
+    h1, h2, h3 { font-family: 'Playfair Display', serif }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-weight: 600;
+      font-size: .9rem;
+      transition: .2s ease;
+      cursor: pointer;
+    }
+    .btn:hover { transform: translateY(-1px) }
+    .btn:active { transform: scale(.97) }
+    .btn-primary { background: var(--c-30); color: var(--c-60-surface) }
+    .btn-primary:hover { background: var(--c-30-dark) }
+    .btn-outline { border: 1.5px solid rgba(63, 74, 60, .35); color: var(--c-30); background: var(--c-60-surface) }
+    .btn-outline:hover { border-color: var(--c-30); background: var(--c-60) }
+    .btn-accent { background: var(--c-10); color: var(--c-60-surface) }
+    .btn-accent:hover { background: var(--c-10-text) }
+    .btn-ghost-light { border: 1.5px solid rgba(255, 255, 255, .45); color: var(--c-60-surface); background: transparent }
+    .btn-ghost-light:hover { border-color: var(--c-10-light); color: var(--c-10-light) }
+
+    .panel-card {
+      background: var(--c-60-surface);
+      border: 1px solid var(--c-30-border);
+      border-radius: 24px;
+      box-shadow: 0 18px 50px rgba(41, 41, 35, .06);
+    }
+
+    .field {
+      width: 100%;
+      border: 1.5px solid var(--c-30-border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      background: var(--c-60-soft);
+      color: var(--c-30-ink);
+      font-size: .95rem;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+    .field:focus {
+      outline: none;
+      background: var(--c-60-surface);
+      border-color: var(--c-30);
+      box-shadow: 0 0 0 3px var(--c-10-soft);
+    }
+
+    .price-row-card {
+      background: var(--c-60-surface);
+      border: 1px solid var(--c-30-border);
+      border-radius: 18px;
+      padding: 18px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .price-row-card:hover {
+      border-color: var(--c-10);
+      box-shadow: 0 8px 24px rgba(41, 41, 35, .05);
+    }
+    .price-row-card.is-changed {
+      border-color: var(--c-10);
+      background: var(--c-60-soft);
+      box-shadow: 0 0 0 3px var(--c-10-soft);
+    }
+
+    .badge-chip {
+      display: inline-block;
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--c-60-tint);
+      color: var(--c-30);
+    }
+    .badge-accent {
+      background: var(--c-10-soft);
+      color: var(--c-10-text);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 112px;
+      transform: translate(-50%, 16px);
+      background: var(--c-30);
+      color: var(--c-60-surface);
+      border: 1px solid var(--c-10);
+      padding: 12px 18px;
+      border-radius: 16px;
+      font-size: .85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease, transform .25s ease;
+      z-index: 60;
+      box-shadow: 0 12px 30px rgba(41, 41, 35, .28);
+      max-width: calc(100vw - 2rem);
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    @media (min-width: 640px) {
+      .toast {
+        bottom: 84px;
+        border-radius: 999px;
+      }
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .admin-tab {
+      color: var(--c-30);
+      background: transparent;
+    }
+    .admin-tab[aria-selected=true] {
+      background: var(--c-30);
+      color: var(--c-60-surface);
+    }
+  </style>
+</head>
+
+<body class="font-sans">
+  <!-- Login View (60% Ivory canvas, 30% Emerald actions, 10% Gold accent) -->
+  <main id="login-view" class="min-h-screen flex items-center justify-center px-4 sm:px-5 py-10 sm:py-12">
+    <div class="panel-card w-full max-w-md p-6 sm:p-8 md:p-10">
+      <div class="text-center mb-8">
+        <a href="index.html" class="font-serif text-xl font-bold text-emer">✦ Thread Aura</a>
+        <p class="mt-4 text-[11px] font-bold uppercase tracking-[0.2em] text-gold-text">Restricted Area</p>
+        <h1 class="text-3xl mt-1.5 text-emer">Admin Sign In</h1>
+        <p class="text-sm text-ink/65 mt-2">Manage boutique collection starting prices and website settings.</p>
+      </div>
+
+      <form id="login-form" class="space-y-4" autocomplete="off">
+        <div>
+          <label for="login-user" class="block text-xs font-bold uppercase tracking-wider text-emer mb-1.5">Admin ID</label>
+          <input id="login-user" class="field" type="text" placeholder="Enter ID" required>
+        </div>
+        <div>
+          <label for="login-pass" class="block text-xs font-bold uppercase tracking-wider text-emer mb-1.5">Password</label>
+          <div class="relative">
+            <input id="login-pass" class="field pr-16" type="password" placeholder="Enter password" required>
+            <button id="toggle-pass" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-emer hover:text-gold-text">Show</button>
+          </div>
+        </div>
+        <p id="login-error" class="hidden text-sm font-semibold text-ink bg-gold/15 border border-gold/40 rounded-xl px-3.5 py-2.5"></p>
+        <button type="submit" class="btn btn-primary w-full !py-3 mt-2">Sign In</button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-emer/15 text-xs text-ink/60 leading-5 space-y-2">
+        <p>Credentials are stored as salted <strong class="text-emer">PBKDF2-SHA256</strong> hashes. Change the default login after your first sign-in. This static admin is browser-local, not a replacement for server-side authentication.</p>
+        <div class="text-center pt-1">
+          <a href="index.html" class="font-semibold text-emer underline underline-offset-4 decoration-gold">← Back to website</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Dashboard View -->
+  <div id="dashboard-view" class="hidden min-h-screen flex flex-col">
+    <!-- 30% Emerald Header Bar -->
+    <header class="sticky top-0 z-40 bg-emer text-white border-b border-gold/30 shadow-md">
+      <div class="max-w-5xl mx-auto px-4 sm:px-5 py-3 flex items-center justify-between gap-2 sm:gap-3">
+        <div class="min-w-0">
+          <span class="font-serif text-base sm:text-lg font-bold text-white whitespace-nowrap">✦ Thread Aura</span>
+          <span class="hidden sm:inline ml-2 text-[11px] font-bold uppercase tracking-[0.18em] text-gold-light">Price Manager</span>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <a href="index.html#services" class="btn btn-ghost-light !py-2 !px-3 sm:!px-4 text-xs sm:text-sm whitespace-nowrap">Website ↗</a>
+          <button id="logout-btn" type="button" class="btn btn-accent !py-2 !px-3 sm:!px-4 text-xs sm:text-sm whitespace-nowrap">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-5 py-6 sm:py-8 pb-44 sm:pb-28 space-y-6 sm:space-y-7">
+      <!-- Intro Banner -->
+      <section class="panel-card p-5 sm:p-6 bg-gradient-to-br from-white to-ivory-tint">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-gold-text mb-1">Catalog Control</p>
+            <h1 class="text-2xl sm:text-3xl text-emer">Manage Collection Prices</h1>
+            <p class="text-sm text-ink/65 mt-1.5 max-w-2xl leading-6">
+              Edit any collection starting price below and click <strong>Save Prices</strong>. Changes update live on this browser immediately. To publish updated prices for <strong>all visitors</strong> on Render, click <strong>Export catalog.js</strong> and replace <code class="px-1.5 py-0.5 rounded bg-ivory-tint text-xs text-emer">catalog.js</code> in your repository.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="status-pill" class="badge-chip">All synced</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Tabs -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex w-full sm:w-auto gap-1.5 p-1.5 rounded-full bg-ivory-tint border border-emer/15" role="tablist" aria-label="Price categories">
+          <button type="button" class="admin-tab btn flex-1 sm:flex-none !py-2 !px-3 sm:!px-5 text-xs sm:text-sm whitespace-nowrap" role="tab" data-admin-tab="all" aria-selected="true">All Items</button>
+          <button type="button" class="admin-tab btn flex-1 sm:flex-none !py-2 !px-3 sm:!px-5 text-xs sm:text-sm whitespace-nowrap" role="tab" data-admin-tab="fabrics" aria-selected="false">Collection</button>
+          <button type="button" class="admin-tab btn flex-1 sm:flex-none !py-2 !px-3 sm:!px-5 text-xs sm:text-sm whitespace-nowrap" role="tab" data-admin-tab="services" aria-selected="false">Featured Style</button>
+        </div>
+        <button id="reset-btn" type="button" class="btn btn-outline w-full sm:w-auto !py-2 !px-4 text-xs sm:text-sm">Reset to Defaults</button>
+      </div>
+
+      <!-- Collection Prices -->
+      <section id="section-fabrics" class="space-y-4">
+        <div class="flex items-baseline justify-between gap-2 flex-wrap">
+          <h2 class="text-xl sm:text-2xl text-emer">Collection Starting Prices</h2>
+          <span class="text-xs font-semibold text-gold-text">Rate per meter (INR)</span>
+        </div>
+        <div id="fabric-list" class="grid gap-4 md:grid-cols-2"></div>
+      </section>
+
+      <!-- Featured Style Prices -->
+      <section id="section-services" class="space-y-4">
+        <div class="flex items-baseline justify-between gap-2 flex-wrap">
+          <h2 class="text-xl sm:text-2xl text-emer">Featured Collection Starting Prices</h2>
+          <span class="text-xs font-semibold text-gold-text">Stitching rate (INR)</span>
+        </div>
+        <div id="service-list" class="grid gap-4 md:grid-cols-2"></div>
+      </section>
+
+      <!-- Local ID & Password Settings -->
+      <details class="panel-card p-5 sm:p-6">
+        <summary class="cursor-pointer font-semibold text-sm sm:text-base text-emer select-none">Change Local Admin ID &amp; Password (this browser only)</summary>
+        <form id="credential-form" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-end">
+          <div>
+            <label for="new-user" class="block text-xs font-bold uppercase tracking-wider text-emer mb-1.5">New ID</label>
+            <input id="new-user" class="field" type="text" minlength="3" placeholder="New admin ID" required>
+          </div>
+          <div>
+            <label for="new-pass" class="block text-xs font-bold uppercase tracking-wider text-emer mb-1.5">New Password</label>
+            <input id="new-pass" class="field" type="password" minlength="6" placeholder="Min 6 chars" required>
+          </div>
+          <div>
+            <label for="confirm-pass" class="block text-xs font-bold uppercase tracking-wider text-emer mb-1.5">Confirm</label>
+            <input id="confirm-pass" class="field" type="password" minlength="6" placeholder="Repeat password" required>
+          </div>
+          <button type="submit" class="btn btn-outline w-full">Update</button>
+        </form>
+      </details>
+
+      <section class="panel-card p-5 sm:p-6 space-y-4">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-gold-text mb-1">Website appearance</p>
+          <h2 class="text-xl sm:text-2xl text-emer">Animation Control</h2>
+          <p class="text-sm text-ink/65 mt-1.5">Turn main website animations ON or OFF. Save locally for this browser, then export the settings file and publish it with your website for all visitors.</p>
+        </div>
+        <label class="flex items-center gap-3 font-semibold text-sm"><input id="animations-toggle" type="checkbox" class="w-5 h-5 accent-[#6F263D]" checked> Enable website animations</label>
+        <div class="flex flex-wrap gap-2">
+          <button id="save-settings-btn" type="button" class="btn btn-primary !py-2.5 !px-4 text-sm">Save Setting</button>
+          <button id="export-settings-btn" type="button" class="btn btn-accent !py-2.5 !px-4 text-sm">Export site-settings.js</button>
+        </div>
+        <p id="settings-status" class="text-xs text-ink/60">Current setting: enabled</p>
+      </section>
+    </main>
+
+    <!-- Sticky Action Bar -->
+    <div class="fixed bottom-0 inset-x-0 z-40 backdrop-blur-lg bg-white/95 border-t border-emer/15 shadow-[0_-8px_24px_rgba(41,41,35,0.08)]">
+      <div class="max-w-5xl mx-auto px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+        <p id="unsaved-summary" class="text-xs sm:text-sm font-semibold text-emer text-center sm:text-left">No unsaved changes</p>
+        <div class="grid grid-cols-2 sm:flex w-full sm:w-auto gap-2 sm:gap-2.5">
+          <button id="export-btn" type="button" class="btn btn-accent !py-2.5 !px-3 sm:!px-5 text-xs sm:text-sm whitespace-nowrap">Export catalog.js</button>
+          <button id="save-btn" type="button" class="btn btn-primary !py-2.5 !px-3 sm:!px-6 text-xs sm:text-sm whitespace-nowrap">Save Prices</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="catalog.js"></script>
+  <script>
+    const SESSION_KEY = 'thread_aura_session_v1';
+    const AUTH_KEY = 'thread_aura_auth_v1';
+    const PBKDF2_ITERATIONS = 100000;
+
+    // Salted PBKDF2-SHA256 digests (no plaintext ID or password stored)
+    const DEFAULT_AUTH = {
+      salt: 'ThreadAuraByPreeti_Admin_2026',
+      iterations: PBKDF2_ITERATIONS,
+      idHash: '4dec8b94daab4004ebd7e8af8bf8076b06924e1d19aead289562ba4b16643d79',
+      passHash: 'd760cc03cc8320d9428182e7acf37d84a274d5befa49e7767040eb47c3023139'
+    };
+
+    const $ = s => document.querySelector(s);
+    let draftPrices = {};
+    let savedPrices = {};
+    let toastTimer = null;
+
+    function showToast(message) {
+      const el = $('#toast');
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function bytesToHex(bytes) {
+      return [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function randomSalt(length = 24) {
+      const arr = new Uint8Array(length);
+      crypto.getRandomValues(arr);
+      return bytesToHex(arr);
+    }
+
+    // Constant-time hex string comparison
+    function safeEqual(a, b) {
+      if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+      let diff = 0;
+      for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+      return diff === 0;
+    }
+
+    async function derivePBKDF2Hex(secret, salt, iterations = PBKDF2_ITERATIONS) {
+      if (!window.crypto || !window.crypto.subtle) {
+        throw new Error('Secure Web Crypto API is required. Open this page over HTTPS (Render) or localhost.');
+      }
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(secret), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits(
+        { name: 'PBKDF2', salt: enc.encode(salt), iterations, hash: 'SHA-256' },
+        keyMaterial,
+        256
+      );
+      return bytesToHex(new Uint8Array(bits));
+    }
+
+    function getStoredAuth() {
+      try {
+        const raw = localStorage.getItem(AUTH_KEY);
+        if (!raw) return DEFAULT_AUTH;
+        const parsed = JSON.parse(raw);
+        if (!parsed.salt || !parsed.idHash || !parsed.passHash) return DEFAULT_AUTH;
+        return {
+          salt: parsed.salt,
+          iterations: Number(parsed.iterations) || PBKDF2_ITERATIONS,
+          idHash: parsed.idHash,
+          passHash: parsed.passHash
+        };
+      } catch {
+        return DEFAULT_AUTH;
+      }
+    }
+
+    function isLoggedIn() {
+      return sessionStorage.getItem(SESSION_KEY) === '1';
+    }
+
+    function setLoggedIn(active) {
+      if (active) sessionStorage.setItem(SESSION_KEY, '1');
+      else sessionStorage.removeItem(SESSION_KEY);
+      $('#login-view').classList.toggle('hidden', active);
+      $('#dashboard-view').classList.toggle('hidden', !active);
+      if (active) initDashboard();
+    }
+
+    // Login handling
+    $('#toggle-pass').addEventListener('click', () => {
+      const input = $('#login-pass');
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      $('#toggle-pass').textContent = show ? 'Hide' : 'Show';
+    });
+
+    $('#login-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const err = $('#login-error');
+      err.classList.add('hidden');
+      const id = $('#login-user').value.trim();
+      const pass = $('#login-pass').value;
+      const auth = getStoredAuth();
+      try {
+        const [idDigest, passDigest] = await Promise.all([
+          derivePBKDF2Hex(id, auth.salt, auth.iterations),
+          derivePBKDF2Hex(pass, auth.salt, auth.iterations)
+        ]);
+        if (!safeEqual(idDigest, auth.idHash) || !safeEqual(passDigest, auth.passHash)) {
+          err.textContent = 'Invalid ID or password. Please try again.';
+          err.classList.remove('hidden');
+          return;
+        }
+        $('#login-user').value = '';
+        $('#login-pass').value = '';
+        setLoggedIn(true);
+        showToast('Signed in successfully');
+      } catch (cryptoErr) {
+        err.textContent = cryptoErr.message;
+        err.classList.remove('hidden');
+      }
+    });
+
+    $('#logout-btn').addEventListener('click', () => {
+      setLoggedIn(false);
+      showToast('Logged out');
+    });
+
+    // Dashboard rendering
+    function loadPricesIntoDraft() {
+      const catalog = getCatalog();
+      savedPrices = {};
+      draftPrices = {};
+      [...catalog.fabrics, ...catalog.services].forEach(item => {
+        savedPrices[item.id] = item.price;
+        draftPrices[item.id] = item.price;
+      });
+    }
+
+    function buildRowCard(item, metaText) {
+      const currentVal = draftPrices[item.id];
+      const changed = Number(currentVal) !== Number(savedPrices[item.id]);
+      const overridden = Number(currentVal) !== Number(item.defaultPrice);
+      const unitLabel = item.unit ? ` ${item.unit}` : '';
+      return `<article class="price-row-card ${changed ? 'is-changed' : ''}" data-card-id="${item.id}">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-3">
+          <div class="min-w-0">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="badge-chip">${metaText}</span>
+              ${overridden ? '<span class="badge-chip badge-accent">Custom</span>' : ''}
+            </div>
+            <h3 class="text-lg sm:text-xl mt-2 leading-snug text-emer">${item.name}</h3>
+            <p class="text-xs text-ink/55 mt-0.5">Default: ${formatINR(item.defaultPrice)}${unitLabel}</p>
+          </div>
+          <div class="sm:text-right shrink-0">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-gold-text">Live preview</span>
+            <span class="font-bold text-emer text-base" data-preview-id="${item.id}">${formatINR(currentVal)}${unitLabel}</span>
+          </div>
+        </div>
+        <div class="mt-4 flex items-center gap-2.5">
+          <label for="input-${item.id}" class="text-xs font-bold uppercase tracking-wider text-gold-text shrink-0">₹</label>
+          <input id="input-${item.id}" class="field !py-2.5 font-semibold" type="number" min="0" step="10" inputmode="numeric" value="${currentVal}" data-price-input="${item.id}" data-unit="${item.unit || ''}">
+          ${unitLabel ? `<span class="text-xs font-semibold text-ink/60 shrink-0">${item.unit}</span>` : ''}
+        </div>
+      </article>`;
+    }
+
+    function updateSummary() {
+      const unsavedCount = Object.keys(draftPrices).filter(id => Number(draftPrices[id]) !== Number(savedPrices[id])).length;
+      const summary = $('#unsaved-summary');
+      const pill = $('#status-pill');
+      if (unsavedCount > 0) {
+        summary.textContent = `${unsavedCount} unsaved price change${unsavedCount > 1 ? 's' : ''}`;
+        summary.className = 'text-sm font-semibold text-gold-text';
+        pill.textContent = `${unsavedCount} pending`;
+        pill.className = 'badge-chip badge-accent';
+      } else {
+        const overrideCount = Object.keys(getPriceOverrides()).length;
+        summary.textContent = overrideCount > 0 ? `${overrideCount} custom price${overrideCount > 1 ? 's' : ''} active in this browser` : 'All prices match defaults';
+        summary.className = 'text-sm font-semibold text-emer';
+        pill.textContent = overrideCount > 0 ? 'Custom active' : 'All synced';
+        pill.className = 'badge-chip';
+      }
+    }
+
+    function renderDashboardLists() {
+      const catalog = getCatalog();
+      $('#fabric-list').innerHTML = catalog.fabrics.map(f => buildRowCard(f, f.occasion)).join('');
+      $('#service-list').innerHTML = catalog.services.map(s => buildRowCard(s, `${s.badge} · ${s.time}`)).join('');
+
+      document.querySelectorAll('[data-price-input]').forEach(input => {
+        input.addEventListener('input', () => {
+          const id = input.dataset.priceInput;
+          const unit = input.dataset.unit ? ` ${input.dataset.unit}` : '';
+          const parsed = Math.max(0, Math.round(Number(input.value || 0)));
+          draftPrices[id] = Number.isFinite(parsed) ? parsed : 0;
+          const preview = document.querySelector(`[data-preview-id="${id}"]`);
+          if (preview) preview.textContent = formatINR(draftPrices[id]) + unit;
+          const card = document.querySelector(`[data-card-id="${id}"]`);
+          if (card) card.classList.toggle('is-changed', Number(draftPrices[id]) !== Number(savedPrices[id]));
+          updateSummary();
+        });
+      });
+
+      updateSummary();
+    }
+
+    function initDashboard() {
+      loadPricesIntoDraft();
+      renderDashboardLists();
+    }
+
+    // Category tabs
+    const adminTabs = [...document.querySelectorAll('[data-admin-tab]')];
+    adminTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.adminTab;
+        adminTabs.forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+        $('#section-fabrics').classList.toggle('hidden', target === 'services');
+        $('#section-services').classList.toggle('hidden', target === 'fabrics');
+      });
+    });
+
+    // Save overrides to localStorage
+    $('#save-btn').addEventListener('click', () => {
+      const overrides = {};
+      const defaultsById = {};
+      [...DEFAULT_CATALOG.fabrics, ...DEFAULT_CATALOG.services].forEach(item => {
+        defaultsById[item.id] = item.price;
+      });
+      Object.keys(draftPrices).forEach(id => {
+        const val = Math.max(0, Math.round(Number(draftPrices[id])));
+        if (val !== Number(defaultsById[id])) {
+          overrides[id] = val;
+        }
+      });
+      savePriceOverrides(overrides);
+      loadPricesIntoDraft();
+      renderDashboardLists();
+      showToast('Prices saved! Updated live on this browser.');
+    });
+
+    // Export updated catalog.js for permanent multi-device publishing
+    $('#export-btn').addEventListener('click', () => {
+      const content = buildExportedCatalogJS(draftPrices);
+      const blob = new Blob([content], { type: 'application/javascript;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'catalog.js';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Downloaded catalog.js — replace it in GitHub to publish for everyone!');
+    });
+
+    // Reset all overrides to defaults
+    $('#reset-btn').addEventListener('click', () => {
+      if (!confirm('Reset all Collection and Featured Style prices back to default values?')) return;
+      clearPriceOverrides();
+      initDashboard();
+      showToast('All prices reset to defaults.');
+    });
+
+    // Website animation master setting (local browser + export for deployment)
+    const ANIMATION_KEY = 'thread_aura_animations_enabled_v1';
+    const animationToggle = $('#animations-toggle');
+    function getAnimationsEnabled() { return localStorage.getItem(ANIMATION_KEY) !== 'false'; }
+    function settingsSource(enabled) { return `// Thread Aura by Preeti website settings\nwindow.THREAD_AURA_SETTINGS = { animations: ${enabled ? 'true' : 'false'} };\n`; }
+    animationToggle.checked = getAnimationsEnabled();
+    $('#settings-status').textContent = `Current setting: ${animationToggle.checked ? 'enabled' : 'disabled'}`;
+    $('#save-settings-btn').addEventListener('click', () => {
+      localStorage.setItem(ANIMATION_KEY, String(animationToggle.checked));
+      $('#settings-status').textContent = `Saved locally: ${animationToggle.checked ? 'animations ON' : 'animations OFF'}. Export and publish for all visitors.`;
+      showToast('Animation setting saved in this browser.');
+    });
+    $('#export-settings-btn').addEventListener('click', () => {
+      const blob = new Blob([settingsSource(animationToggle.checked)], {type:'application/javascript;charset=utf-8'});
+      const url = URL.createObjectURL(blob); const link = document.createElement('a');
+      link.href=url; link.download='site-settings.js'; document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+      showToast('Downloaded site-settings.js — replace it in your website repository to publish.');
+    });
+
+    // Update local salted PBKDF2-SHA256 credentials
+    $('#credential-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const newId = $('#new-user').value.trim();
+      const p1 = $('#new-pass').value;
+      const p2 = $('#confirm-pass').value;
+      if (newId.length < 3) {
+        showToast('ID must be at least 3 characters.');
+        return;
+      }
+      if (p1.length < 6) {
+        showToast('Password must be at least 6 characters.');
+        return;
+      }
+      if (p1 !== p2) {
+        showToast('Passwords do not match.');
+        return;
+      }
+      try {
+        const salt = randomSalt();
+        const [idHash, passHash] = await Promise.all([
+          derivePBKDF2Hex(newId, salt, PBKDF2_ITERATIONS),
+          derivePBKDF2Hex(p1, salt, PBKDF2_ITERATIONS)
+        ]);
+        localStorage.setItem(AUTH_KEY, JSON.stringify({ salt, iterations: PBKDF2_ITERATIONS, idHash, passHash }));
+        $('#new-user').value = '';
+        $('#new-pass').value = '';
+        $('#confirm-pass').value = '';
+        showToast('Local ID & password updated (PBKDF2-SHA256)!');
+      } catch (cryptoErr) {
+        showToast(cryptoErr.message);
+      }
+    });
+
+    // Boot
+    setLoggedIn(isLoggedIn());
+  </script>
+</body>
+
+</html>
